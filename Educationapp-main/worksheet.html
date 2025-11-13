@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Worksheet Generator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #6fd6ff 0%, #4a90e2 60%, #b5e8c8 100%);
+      color: #eee;
+      font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 600px;
+      margin: 60px auto;
+      padding: 36px 32px;
+      background: #23272F;
+      border-radius: 24px;
+      box-shadow: 0 8px 32px #0008;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 0.3em;
+      margin-top: 0.2em;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+    }
+    .logo-icon {
+      font-size: 2.2em;
+      vertical-align: -0.25em;
+      margin-right: 0.01em;
+    }
+    .form-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+    .input-row {
+      width: 100%;
+      margin-bottom: 1.2em;
+    }
+    .input-label {
+      font-size: 1.08em;
+      font-weight: 500;
+      color: #fff;
+      margin-bottom: 0.3em;
+      display: block;
+    }
+    .input-box {
+      width: 100%;
+      font-size: 1.15em;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: none;
+      background: #fff;
+      color: #23272F;
+      box-sizing: border-box;
+      margin-bottom: 0.2em;
+      display: block;
+    }
+    .api-key-row {
+      position: relative;
+      width: 100%;
+      margin-bottom: 1.2em;
+    }
+    #toggleApiKey {
+      position: absolute;
+      right: 1em;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2em;
+      color: #23272F;
+      padding: 0;
+    }
+    #eyeIcon {
+      display: inline-block;
+      position: relative;
+      top: -2px;
+    }
+    
+    /* --- CSS FOR FLOATING DECORATIVE ELEMENTS (20 ITEMS) --- */
+    .floating-element {
+        position: fixed; 
+        opacity: 0.25;
+        z-index: -1; 
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+        animation: float 10s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    @keyframes float {
+        0% { transform: translate(0, 0) rotate(0deg); }
+        50% { transform: translate(12px, -12px) rotate(4deg); }
+        100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    .blue-shade-1 { color: #fff; opacity: 0.3; }
+    .blue-shade-2 { color: #b5e8c8; opacity: 0.35; }
+    .blue-shade-3 { color: #6fd6ff; opacity: 0.4; }
+    .blue-shade-4 { color: #4a90e2; opacity: 0.45; }
+
+    .floating-item-1 { top: 10%; left: 5%; font-size: 3em; animation-delay: 0s; transform: rotate(-10deg); }
+    .floating-item-2 { bottom: 5%; right: 10%; font-size: 4em; animation-delay: 1s; transform: rotate(15deg); }
+    .floating-item-3 { top: 55%; left: 1%; font-size: 2.5em; animation-delay: 2s; transform: rotate(5deg); }
+    .floating-item-4 { top: 20%; right: 15%; font-size: 3.5em; animation-delay: 3s; transform: rotate(-8deg); }
+    .floating-item-5 { bottom: 25%; left: 15%; font-size: 3em; animation-delay: 4s; transform: rotate(12deg); }
+    .floating-item-6 { top: 5%; right: 5%; font-size: 2.8em; animation-delay: 5s; transform: rotate(20deg); }
+    .floating-item-7 { bottom: 1%; left: 25%; font-size: 3.2em; animation-delay: 6s; transform: rotate(-5deg); }
+    .floating-item-8 { top: 45%; right: 5%; font-size: 2.5em; animation-delay: 7s; transform: rotate(10deg); }
+    .floating-item-9 { bottom: 50%; left: 20%; font-size: 3em; animation-delay: 8s; transform: rotate(-18deg); }
+    .floating-item-10 { top: 75%; right: 25%; font-size: 2.8em; animation-delay: 9s; transform: rotate(7deg); }
+    .floating-item-11 { top: 30%; left: 25%; font-size: 2em; animation-delay: 0.5s; transform: rotate(3deg); }
+    .floating-item-12 { bottom: 30%; right: 35%; font-size: 2.2em; animation-delay: 1.5s; transform: rotate(-10deg); }
+    .floating-item-13 { top: 65%; right: 40%; font-size: 2.5em; animation-delay: 2.5s; transform: rotate(15deg); }
+    .floating-item-14 { bottom: 40%; left: 5%; font-size: 3.5em; animation-delay: 3.5s; transform: rotate(-5deg); }
+    .floating-item-15 { top: 80%; right: 50%; font-size: 2.8em; animation-delay: 4.5s; transform: rotate(25deg); }
+    .floating-item-16 { top: 15%; left: 45%; font-size: 3em; animation-delay: 5.5s; transform: rotate(-10deg); }
+    .floating-item-17 { bottom: 10%; left: 45%; font-size: 2.2em; animation-delay: 6.5s; transform: rotate(8deg); }
+    .floating-item-18 { top: 60%; left: 35%; font-size: 3.2em; animation-delay: 7.5s; transform: rotate(-20deg); }
+    .floating-item-19 { bottom: 65%; right: 5%; font-size: 2.5em; animation-delay: 8.5s; transform: rotate(10deg); }
+    .floating-item-20 { top: 50%; right: 50%; font-size: 3em; animation-delay: 9.5s; transform: rotate(5deg); }
+    
+    #generateWorksheetBtn {
+      padding: 10px 32px;
+      font-size: 1.08em;
+      font-weight: 500;
+      border-radius: 6px;
+      border: none;
+      background: #4a90e2;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      margin-top: 1em;
+      margin-bottom: 0.5em;
+    }
+    #generateWorksheetBtn:hover {
+      background: #23272F;
+      color: #fff;
+    }
+    #worksheetOutput {
+      width: 100%;
+      margin-top: 1.5em;
+      color: #fff;
+      font-size: 1.08em;
+      background: #23272F;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 2px 8px #0005;
+      min-height: 60px;
+      white-space: pre-line;
+    }
+    @media (max-width: 700px) {
+      .container {
+        max-width: 98vw;
+        padding: 18px 6vw;
+      }
+      .input-box {
+        font-size: 1em;
+      }
+    }
+  </style>
+  <script src="apiKey.js"></script>
+  <script src="authGuard.js"></script>
+</head>
+<body>
+  <!-- FLOATING DECORATIVE ELEMENTS (20 ITEMS) -->
+  <div class="floating-element floating-item-1 blue-shade-4">🧭</div>
+  <div class="floating-element floating-item-2 blue-shade-3">✒️</div>
+  <div class="floating-element floating-item-3 blue-shade-2">📖</div>
+  <div class="floating-element floating-item-4 blue-shade-1">✏️</div>
+  <div class="floating-element floating-item-5 blue-shade-4">⚪</div>
+  <div class="floating-element floating-item-6 blue-shade-3">📄</div>
+  <div class="floating-element floating-item-7 blue-shade-2">🔢</div>
+  <div class="floating-element floating-item-8 blue-shade-1">🔎</div>
+  <div class="floating-element floating-item-9 blue-shade-4">🌎</div>
+  <div class="floating-element floating-item-10 blue-shade-3">🔺</div>
+  <div class="floating-element floating-item-11 blue-shade-2">➗</div>
+  <div class="floating-element floating-item-12 blue-shade-1">✔️</div>
+  <div class="floating-element floating-item-13 blue-shade-4">🧮</div>
+  <div class="floating-element floating-item-14 blue-shade-3">💡</div>
+  <div class="floating-element floating-item-15 blue-shade-2">⚙️</div>
+  <div class="floating-element floating-item-16 blue-shade-1">📍</div>
+  <div class="floating-element floating-item-17 blue-shade-4">✖️</div>
+  <div class="floating-element floating-item-18 blue-shade-3">🧪</div>
+  <div class="floating-element floating-item-19 blue-shade-2">📈</div>
+  <div class="floating-element floating-item-20 blue-shade-1">📋</div>
+
+  <nav style="width:100%;background:#f7fbfc;box-shadow:0 2px 8px #0002;padding:0.8em 0 0.8em 0;margin-bottom:2em;display:flex;justify-content:center;align-items:center;gap:1.5em;font-family:'Poppins',sans-serif;flex-wrap:wrap;">
+    <a href="index.html" style="font-weight:600;font-size:1.1em;color:#23272F;text-decoration:none;padding:0.5em 1.2em;border-radius:18px;background:#eaf6fa;box-shadow:0 2px 8px #0001;">Learning with AI</a>
+    <a href="worksheet.html" style="font-weight:600;font-size:1.1em;color:#fff;text-decoration:none;padding:0.5em 1.2em;border-radius:18px;background:#4a90e2;box-shadow:0 2px 8px #0001;">Worksheet Generator</a>
+    <a href="visual-aid.html" style="font-weight:600;font-size:1.1em;color:#23272F;text-decoration:none;padding:0.5em 1.2em;border-radius:18px;background:#eaf6fa;box-shadow:0 2px 8px #0001;">Visual Aid Generator</a>
+    <a href="quiz-feedback.html" style="font-weight:600;font-size:1.1em;color:#23272F;text-decoration:none;padding:0.5em 1.2em;border-radius:18px;background:#eaf6fa;box-shadow:0 2px 8px #0001;">Learn&Review</a>
+  </nav>
+  <div class="container">
+    <h1><span class="logo-icon">📝</span> Worksheet Generator</h1>
+    <form class="form-section" onsubmit="event.preventDefault(); generateWorksheet();">
+      <div class="api-key-row">
+        <label for="apiKey" class="input-label">Gemini API Key:</label>
+        <input type="password" id="apiKey" class="input-box" placeholder="Enter your Gemini API key" />
+      </div>
+      <div style="align-self: flex-start; font-size: 0.98em; color: #b5e8c8; margin-bottom: 1em; margin-top: -0.2em;">
+        Get your API key from <a href="https://makersuite.google.com/app/apikey" target="_blank" style="color: #4a90e2; text-decoration: underline;">Google MakerSuite</a>
+      </div>
+      <div class="input-row">
+        <label for="topic" class="input-label">Topic:</label>
+        <input type="text" id="topic" class="input-box" placeholder="Enter topic (e.g. Filtration)" />
+      </div>
+      <div class="input-row">
+        <label for="numQuestions" class="input-label">Number of Questions:</label>
+        <input type="number" id="numQuestions" class="input-box" min="1" max="50" value="15" />
+      </div>
+      <button type="submit" id="generateWorksheetBtn">Generate Worksheet</button>
+      <script>
+        document.getElementById('topic').addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('generateWorksheetBtn').click();
+          }
+        });
+        document.getElementById('numQuestions').addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('generateWorksheetBtn').click();
+          }
+        });
+        document.getElementById('apiKey').addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('generateWorksheetBtn').click();
+          }
+        });
+      </script>
+    </form>
+    <div id="worksheetOutput"></div>
+  <button id="downloadPdfBtn" style="margin-top:18px;display:none;background:#fff;color:#23272F;font-weight:600;padding:10px 32px;border-radius:6px;border:none;cursor:pointer;transition:background 0.2s, color 0.2s;">DOWNLOAD PDF</button>
+  </div>
+  <script>
+  async function generateWorksheet() {  
+    const output = document.getElementById('worksheetOutput');
+    const apiKey = document.getElementById('apiKey').value.trim();
+    const topic = document.getElementById('topic').value.trim();
+    const numQuestions = parseInt(document.getElementById('numQuestions').value);
+
+    if (!apiKey) {
+      output.textContent = 'Please enter your Gemini API key.';
+      return;
+    }
+    if (!topic) {
+      output.textContent = 'Please enter a topic.';
+      return;
+    }
+    if (!numQuestions || isNaN(numQuestions) || numQuestions < 1 || numQuestions > 50) {
+      output.textContent = 'Please enter a valid number of questions (1-50).';
+      return;
+    }
+
+    output.textContent = 'Thinking...';
+    try {
+      const response = await fetch('/worksheet', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey
+        },
+        body: JSON.stringify({ topic, numQuestions })
+      });
+      const data = await response.json();
+      if (data.worksheet) {
+        const blocks = data.worksheet.split(/\n(?=Q\d+\.|\*\*Q\d+\.|Q\d+\))/);
+        let html = '';
+        blocks.forEach((block) => {
+          const questionMatch = block.match(/(Q\d+\..*?)(?=A\))/s);
+          const optionsMatch = block.match(/A\)(.*?)B\)(.*?)C\)(.*?)D\)(.*?)(?=Answer:)/s);
+          const answerMatch = block.match(/Answer:\s*([A-D])/);
+          const explanationMatch = block.match(/Explanation:(.*)/s);
+          const questionText = questionMatch ? questionMatch[1].trim() : '';
+          let optionsText = '';
+          if (optionsMatch) {
+            optionsText = `<div style="margin-top:0.5em;">`
+              + `<div style="margin-bottom:0.2em;">A)${optionsMatch[1].trim()}</div>`
+              + `<div style="margin-bottom:0.2em;">B)${optionsMatch[2].trim()}</div>`
+              + `<div style="margin-bottom:0.2em;">C)${optionsMatch[3].trim()}</div>`
+              + `<div style="margin-bottom:0.2em;">D)${optionsMatch[4].trim()}</div>`
+              + `</div>`;
+          }
+          const answerText = answerMatch ? answerMatch[0].replace('Answer:', '<span style="color:#b5e8c8;font-weight:600;">Answer:</span>') : '';
+          const explanationText = explanationMatch ? `<div style="margin-top:0.5em;color:#b5e8c8;"><strong>Explanation:</strong> ${explanationMatch[1].trim()}</div>` : '';
+          if (questionText) {
+            html += `<div style="margin-bottom:2em;padding:1em 1.2em;background:none;border-radius:8px;">`
+              + `<div style="font-family:'Poppins',sans-serif;font-size:1.08em;color:#fff;">${questionText}</div>`
+              + optionsText
+              + `<div style="margin-top:0.5em;">${answerText}</div>`
+              + explanationText
+              + `</div>`;
+          }
+        });
+        output.innerHTML = html;
+        // Show the download button if worksheet generated
+        const downloadBtn = document.getElementById('downloadPdfBtn');
+        if (html && downloadBtn) {
+          downloadBtn.style.display = 'inline-block';
+        } else if (downloadBtn) {
+          downloadBtn.style.display = 'none';
+        }
+      } else if (data.error) {
+        output.textContent = 'API Error: ' + (data.details ? JSON.stringify(data.details, null, 2) : data.error);
+      } else {
+        output.textContent = 'Failed to generate worksheet.';
+      }
+    } catch (err) {
+      output.textContent = 'Server error: ' + err.message;
+    }
+  }
+
+  // PDF download logic
+  document.getElementById('downloadPdfBtn').addEventListener('click', function() {
+    const outputDiv = document.getElementById('worksheetOutput');
+    if (!outputDiv) return;
+    // Parse MCQs from outputDiv
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = outputDiv.innerHTML;
+    const mcqBlocks = tempDiv.querySelectorAll('div');
+    let pdfText = '';
+    let count = 1;
+    mcqBlocks.forEach(block => {
+      // Only include blocks with questions
+      if (block.textContent.trim().length > 0) {
+        pdfText += `${count}. ${block.textContent.trim().replace(/\s+/g, ' ')}\n\n`;
+        count++;
+      }
+    });
+    if (!pdfText) {
+      alert('No MCQs found to export.');
+      return;
+    }
+    // jsPDF logic
+    if (window.jspdf && window.jspdf.jsPDF) {
+      const doc = new window.jspdf.jsPDF();
+      doc.setFont('helvetica');
+      doc.setFontSize(12);
+      const lines = doc.splitTextToSize(pdfText, 180);
+      doc.text(lines, 15, 20);
+      doc.save('worksheet_mcqs.pdf');
+    } else {
+      alert('jsPDF library not loaded. Please check jsPDF.min.js is present and correctly linked.');
+    }
+  });
+</script>
+
+</body>
+</html>

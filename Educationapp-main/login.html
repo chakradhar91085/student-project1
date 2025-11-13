@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login / Signup</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="topnav">
+    <!-- Back link removed to avoid confusion on initial load -->
+  </nav>
+  <main class="auth-page">
+    <div class="container auth-container">
+    <h2 style="margin:0 0 6px 0;width:100%">Welcome to Sahayak</h2>
+    <div id="messages" class="muted"></div>
+
+    <form class="auth-form" onsubmit="event.preventDefault();">
+      <input id="name" class="input-box" placeholder="Full name (for signup)" value="Demo Student" />
+      <input id="email" class="input-box" placeholder="Email" />
+      <input id="password" type="password" class="input-box" placeholder="Password" />
+      <div class="auth-actions">
+        <button class="button" id="signupBtn">Sign up</button>
+        <button class="button" id="loginBtn">Log in</button>
+      </div>
+    </form>
+
+    <hr class="auth-sep" />
+    <div class="muted" style="width:100%">Signed in users will have progress saved to their account.</div>
+    </div>
+  </main>
+
+    <script>
+    // Determine API base: prefer same-origin `/api/auth` in production.
+    // For local dev when the frontend is served on port 3000, use backend on port 5000.
+    const apiBase = (function() {
+      try {
+        const host = location.hostname;
+        const port = location.port;
+        if ((host === '127.0.0.1' || host === 'localhost') && port === '3000') {
+          return 'http://127.0.0.1:5000/api/auth';
+        }
+      } catch (e) {
+        // fallback
+      }
+      return '/api/auth';
+    })();
+    const messages = document.getElementById('messages');
+
+    function showMessage(text, isError) {
+      messages.textContent = text;
+      messages.style.color = isError ? '#c0392b' : '#2c3e50';
+    }
+
+    async function signup() {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      if (!name || !email || !password) return showMessage('Please fill all fields', true);
+      try {
+        const res = await fetch(apiBase + '/signup', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) return showMessage(data.message || 'Signup failed', true);
+        // store token and user
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+  showMessage('Signup successful — you are logged in');
+  // If redirect param present, go there, otherwise go to index
+  const params = new URLSearchParams(location.search);
+  const r = params.get('redirect');
+  setTimeout(() => location.href = r ? decodeURIComponent(r) : 'index.html', 800);
+      } catch (err) {
+        showMessage('Network error', true);
+      }
+    }
+
+    async function login() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      if (!email || !password) return showMessage('Please provide email and password', true);
+      try {
+        const res = await fetch(apiBase + '/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) return showMessage(data.message || 'Login failed', true);
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+  showMessage('Login successful');
+  const params = new URLSearchParams(location.search);
+  const r2 = params.get('redirect');
+  setTimeout(() => location.href = r2 ? decodeURIComponent(r2) : 'index.html', 600);
+      } catch (err) {
+        showMessage('Network error', true);
+      }
+    }
+
+    document.getElementById('signupBtn').addEventListener('click', signup);
+    document.getElementById('loginBtn').addEventListener('click', login);
+
+    // If already logged in, redirect
+    (function() {
+      const token = localStorage.getItem('token');
+      if (token) {
+        showMessage('Already signed in');
+        setTimeout(() => location.href = 'index.html', 800);
+      }
+    })();
+  </script>
+</body>
+</html>

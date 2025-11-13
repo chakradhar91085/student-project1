@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Visual Aid Generator - Sahayak</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+  <style>
+    body {
+      background: linear-gradient(135deg, #6fd6ff 0%, #4a90e2 60%, #b5e8c8 100%);
+      color: #eee;
+      font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 32px;
+      background: #23272F;
+      border-radius: 24px;
+      box-shadow: 0 8px 32px #0008;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 2em;
+    }
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin: 0;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5em;
+    }
+    .header p {
+      font-size: 1.2em;
+      color: #b5e8c8;
+      margin-top: 0.5em;
+    }
+    .logo-icon {
+      font-size: 2.5em;
+    }
+    .form-section {
+      background: #1e2227;
+      padding: 24px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+    }
+    .input-group {
+      margin-bottom: 1.5em;
+    }
+    .input-label {
+      font-size: 1.1em;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 0.5em;
+      display: block;
+    }
+    .input-box, .textarea-box, .select-box {
+      width: 100%;
+      font-size: 1.1em;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: none;
+      background: #fff;
+      color: #23272F;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    .textarea-box {
+      min-height: 120px;
+      resize: vertical;
+    }
+    .input-row {
+      display: flex;
+      gap: 1em;
+      flex-wrap: wrap;
+    }
+    .input-row .input-group {
+      flex: 1;
+      min-width: 200px;
+    }
+    .generate-btn {
+      width: 100%;
+      padding: 14px 24px;
+      font-size: 1.2em;
+      font-weight: 600;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #4a90e2, #6fd6ff);
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 1em;
+    }
+    .generate-btn:hover {
+      background: linear-gradient(135deg, #3a7bc8, #5fc6e8);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(74, 144, 226, 0.3);
+    }
+    .generate-btn:disabled {
+      background: #666;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    .output-section {
+      background: #1e2227;
+      padding: 24px;
+      border-radius: 16px;
+      margin-top: 24px;
+      display: none;
+    }
+    .output-section.show {
+      display: block;
+    }
+    .prompt-display {
+      background: #23272F;
+      padding: 16px;
+      border-radius: 10px;
+      border-left: 4px solid #4a90e2;
+      margin-bottom: 16px;
+    }
+    .prompt-display h3 {
+      color: #6fd6ff;
+      margin: 0 0 8px 0;
+      font-size: 1.1em;
+    }
+    .prompt-display p {
+      color: #eee;
+      margin: 0;
+      line-height: 1.6;
+    }
+    .image-container {
+      text-align: center;
+      margin-top: 16px;
+    }
+    .external-links {
+      display: none;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .external-links a {
+      background: linear-gradient(135deg,#ffd37a,#e6b655);
+      color: #1e1e1e;
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      transition: transform .15s ease, box-shadow .15s ease;
+      display: inline-block;
+    }
+    .external-links a:hover{ transform: translateY(-3px); box-shadow: 0 10px 26px rgba(0,0,0,0.32); }
+    .generated-image {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    }
+    .loading-spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 1s ease-in-out infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .error-message {
+      background: #2b1b1b;
+      border: 2px solid #e06c75;
+      color: #fff;
+      padding: 16px;
+      border-radius: 10px;
+      margin-top: 16px;
+    }
+    .api-help {
+      font-size: 0.95em;
+      color: #b5e8c8;
+      margin-top: 0.3em;
+    }
+    .api-help a {
+      color: #4a90e2;
+      text-decoration: underline;
+    }
+    @media (max-width: 768px) {
+      .container {
+        margin: 20px auto;
+        padding: 20px;
+      }
+      .header h1 {
+        font-size: 2rem;
+      }
+      .input-row {
+        flex-direction: column;
+      }
+    }
+    
+    /* --- CSS FOR FLOATING DECORATIVE ELEMENTS (20 ITEMS) --- */
+    .floating-element {
+        position: fixed; 
+        opacity: 0.25;
+        z-index: -1; 
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+        animation: float 10s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    @keyframes float {
+        0% { transform: translate(0, 0) rotate(0deg); }
+        50% { transform: translate(12px, -12px) rotate(4deg); }
+        100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    .blue-shade-1 { color: #fff; opacity: 0.3; }
+    .blue-shade-2 { color: #b5e8c8; opacity: 0.35; }
+    .blue-shade-3 { color: #6fd6ff; opacity: 0.4; }
+    .blue-shade-4 { color: #4a90e2; opacity: 0.45; }
+
+    .floating-item-1 { top: 10%; left: 5%; font-size: 3em; animation-delay: 0s; transform: rotate(-10deg); }
+    .floating-item-2 { bottom: 5%; right: 10%; font-size: 4em; animation-delay: 1s; transform: rotate(15deg); }
+    .floating-item-3 { top: 55%; left: 1%; font-size: 2.5em; animation-delay: 2s; transform: rotate(5deg); }
+    .floating-item-4 { top: 20%; right: 15%; font-size: 3.5em; animation-delay: 3s; transform: rotate(-8deg); }
+    .floating-item-5 { bottom: 25%; left: 15%; font-size: 3em; animation-delay: 4s; transform: rotate(12deg); }
+    .floating-item-6 { top: 5%; right: 5%; font-size: 2.8em; animation-delay: 5s; transform: rotate(20deg); }
+    .floating-item-7 { bottom: 1%; left: 25%; font-size: 3.2em; animation-delay: 6s; transform: rotate(-5deg); }
+    .floating-item-8 { top: 45%; right: 5%; font-size: 2.5em; animation-delay: 7s; transform: rotate(10deg); }
+    .floating-item-9 { bottom: 50%; left: 20%; font-size: 3em; animation-delay: 8s; transform: rotate(-18deg); }
+    .floating-item-10 { top: 75%; right: 25%; font-size: 2.8em; animation-delay: 9s; transform: rotate(7deg); }
+    .floating-item-11 { top: 30%; left: 25%; font-size: 2em; animation-delay: 0.5s; transform: rotate(3deg); }
+    .floating-item-12 { bottom: 30%; right: 35%; font-size: 2.2em; animation-delay: 1.5s; transform: rotate(-10deg); }
+    .floating-item-13 { top: 65%; right: 40%; font-size: 2.5em; animation-delay: 2.5s; transform: rotate(15deg); }
+    .floating-item-14 { bottom: 40%; left: 5%; font-size: 3.5em; animation-delay: 3.5s; transform: rotate(-5deg); }
+    .floating-item-15 { top: 80%; right: 50%; font-size: 2.8em; animation-delay: 4.5s; transform: rotate(25deg); }
+    .floating-item-16 { top: 15%; left: 45%; font-size: 3em; animation-delay: 5.5s; transform: rotate(-10deg); }
+    .floating-item-17 { bottom: 10%; left: 45%; font-size: 2.2em; animation-delay: 6.5s; transform: rotate(8deg); }
+    .floating-item-18 { top: 60%; left: 35%; font-size: 3.2em; animation-delay: 7.5s; transform: rotate(-20deg); }
+    .floating-item-19 { bottom: 65%; right: 5%; font-size: 2.5em; animation-delay: 8.5s; transform: rotate(10deg); }
+    .floating-item-20 { top: 50%; right: 50%; font-size: 3em; animation-delay: 9.5s; transform: rotate(5deg); }
+  </style>
+  <script src="apiKey.js"></script>
+  <script src="authGuard.js"></script>
+</head>
+<body>
+  <!-- FLOATING DECORATIVE ELEMENTS (20 ITEMS) -->
+  <div class="floating-element floating-item-1 blue-shade-4">🧭</div>
+  <div class="floating-element floating-item-2 blue-shade-3">✒️</div>
+  <div class="floating-element floating-item-3 blue-shade-2">📖</div>
+  <div class="floating-element floating-item-4 blue-shade-1">✏️</div>
+  <div class="floating-element floating-item-5 blue-shade-4">⚪</div>
+  <div class="floating-element floating-item-6 blue-shade-3">📄</div>
+  <div class="floating-element floating-item-7 blue-shade-2">🔢</div>
+  <div class="floating-element floating-item-8 blue-shade-1">🔎</div>
+  <div class="floating-element floating-item-9 blue-shade-4">🌎</div>
+  <div class="floating-element floating-item-10 blue-shade-3">🔺</div>
+  <div class="floating-element floating-item-11 blue-shade-2">➗</div>
+  <div class="floating-element floating-item-12 blue-shade-1">✔️</div>
+  <div class="floating-element floating-item-13 blue-shade-4">🧮</div>
+  <div class="floating-element floating-item-14 blue-shade-3">💡</div>
+  <div class="floating-element floating-item-15 blue-shade-2">⚙️</div>
+  <div class="floating-element floating-item-16 blue-shade-1">📍</div>
+  <div class="floating-element floating-item-17 blue-shade-4">✖️</div>
+  <div class="floating-element floating-item-18 blue-shade-3">🧪</div>
+  <div class="floating-element floating-item-19 blue-shade-2">📈</div>
+  <div class="floating-element floating-item-20 blue-shade-1">📋</div>
+
+  <nav style="width:100%;background:#f7fbfc;box-shadow:0 2px 8px #0002;padding:0.8em 0;margin-bottom:2em;display:flex;justify-content:center;align-items:center;gap:1.5em;font-family:'Poppins',sans-serif;flex-wrap:wrap;">
+    <a href="index.html" style="font-weight:600;font-size:1.1em;color:#23272F;text-decoration:none;padding:0.5em 1.2em;border-radius:18px;background:#eaf6fa;box-shadow:0 2px 8px #0001;">Learning with AI</a>
+    <a href="worksheet.html" style="font-weight:600;font-size:1.1em;color:#23272F;text-decoration:none;padding:0.5em 1.2em;border-radius:18px;background:#eaf6fa;box-shadow:0 2px 8px #0001;">Worksheet Generator</a>
+    <a href="visual-aid.html" style="font-weight:600;font-size:1.1em;color:#fff;text-decoration:none;padding:0.5em 1.2em;border-radius:18px;background:#4a90e2;box-shadow:0 2px 8px #0001;">Visual Aid Generator</a>
+    <a href="quiz-feedback.html" style="font-weight:600;font-size:1.1em;color:#23272F;text-decoration:none;padding:0.5em 1.2em;border-radius:18px;background:#eaf6fa;box-shadow:0 2px 8px #0001;">Learn&Review</a>
+  </nav>
+
+  <div class="container">
+    <div class="header">
+      <h1><span class="logo-icon">🎨</span> Visual Aid Generator</h1>
+      <p>Convert any topic or textbook paragraph into illustrations, diagrams, or mind maps</p>
+    </div>
+
+    <div class="form-section">
+      <div class="input-group">
+        <label for="apiKey" class="input-label">Gemini API Key:</label>
+        <input type="password" id="apiKey" class="input-box" placeholder="Enter your Gemini API key" />
+        <div class="api-help">
+          Get your API key from <a href="https://makersuite.google.com/app/apikey" target="_blank">Google MakerSuite</a>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="content" class="input-label">Topic or Textbook Paragraph:</label>
+        <textarea id="content" class="textarea-box" placeholder="Enter a topic (e.g., 'Photosynthesis') or paste a textbook paragraph you want to visualize..."></textarea>
+      </div>
+
+
+
+      <div class="input-group">
+        <label for="visualType" class="input-label">Visual Type:</label>
+        <select id="visualType" class="select-box">
+          <option value="diagram">Diagram</option>
+          <option value="infographic">Infographic</option>
+        </select>
+      </div>
+
+      <button onclick="generateVisualAid()" id="generateBtn" class="generate-btn">
+        Generate Visual Aid
+      </button>
+    </div>
+
+    <div id="outputSection" class="output-section">
+      <div id="promptDisplay" class="prompt-display">
+        <h3>Generated Image Prompt: <button onclick="copyPrompt()" style="background:#4a90e2;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-size:0.8em;cursor:pointer;margin-left:8px;">Copy</button></h3>
+        <p id="promptText"></p>
+      </div>
+      
+      <!-- External image-generator links (appear after prompt generation) -->
+      <div id="externalLinks" class="external-links" aria-hidden="true">
+        <a id="btnGemini" href="https://gemini.google.com/" target="_blank" rel="noopener">Open Gemini</a>
+        <a id="btnDeepAI" href="https://deepai.org/machine-learning-model/text2img" target="_blank" rel="noopener">Open DeepAI</a>
+        <a id="btnFreepik" href="https://www.freepik.com/pikaso/ai-image-generator" target="_blank" rel="noopener">Open Freepik Pikaso</a>
+        <a id="btnCanva" href="https://www.canva.com/ai-image-generator/" target="_blank" rel="noopener">Open Canva</a>
+      </div>
+      
+      <div id="explanationDisplay" class="prompt-display">
+        <h3>How this visual helps:</h3>
+        <p id="explanationText"></p>
+      </div>
+
+      <div class="image-container">
+        <div id="imageStatus"></div>
+        <img id="generatedImage" class="generated-image" style="display:none;" alt="Generated Visual Aid" />
+      </div>
+    </div>
+  </div>
+
+  <script src="visual-aid.js"></script>
+</body>
+</html>

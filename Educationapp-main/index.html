@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sahayak - AI for Teachers</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+  <script src="authGuard.js"></script>
+</head>
+<link rel="stylesheet" href="style.css">
+<body>
+  <!-- FLOATING DECORATIVE ELEMENTS (20 ITEMS) -->
+  <div class="floating-element floating-item-1 blue-shade-4">🧭</div>
+  <div class="floating-element floating-item-2 blue-shade-3">✒️</div>
+  <div class="floating-element floating-item-3 blue-shade-2">📖</div>
+  <div class="floating-element floating-item-4 blue-shade-1">✏️</div>
+  <div class="floating-element floating-item-5 blue-shade-4">⚪</div>
+  <div class="floating-element floating-item-6 blue-shade-3">📄</div>
+  <div class="floating-element floating-item-7 blue-shade-2">🔢</div>
+  <div class="floating-element floating-item-8 blue-shade-1">🔎</div>
+  <div class="floating-element floating-item-9 blue-shade-4">🌎</div>
+  <div class="floating-element floating-item-10 blue-shade-3">🔺</div>
+  <div class="floating-element floating-item-11 blue-shade-2">➗</div>
+  <div class="floating-element floating-item-12 blue-shade-1">✔️</div>
+  <div class="floating-element floating-item-13 blue-shade-4">🧮</div>
+  <div class="floating-element floating-item-14 blue-shade-3">💡</div>
+  <div class="floating-element floating-item-15 blue-shade-2">⚙️</div>
+  <div class="floating-element floating-item-16 blue-shade-1">📍</div>
+  <div class="floating-element floating-item-17 blue-shade-4">✖️</div>
+  <div class="floating-element floating-item-18 blue-shade-3">🧪</div>
+  <div class="floating-element floating-item-19 blue-shade-2">📈</div>
+  <div class="floating-element floating-item-20 blue-shade-1">📋</div>
+
+  <nav class="topnav">
+    <div class="nav-left">
+      <a class="nav-link primary" href="index.html">Learning with AI</a>
+      <a class="nav-link secondary" href="worksheet.html">Worksheet Generator</a>
+      <a class="nav-link secondary" href="visual-aid.html">Visual Aid Generator</a>
+      <a class="nav-link secondary" href="quiz-feedback.html">Learn & Review</a>
+    </div>
+    <div class="nav-right">
+      <div id="userStatus" class="user-status"></div>
+    </div>
+  </nav>
+
+  <!-- Main Learning Interface -->
+  <div class="learning-container">
+    <!-- Timer Section -->
+    <div class="timer-section card">
+      <div class="section-header">
+        <h2>📚 Study Timer</h2>
+        <div class="total-today">Today: <span id="totalToday">0:00:00</span></div>
+      </div>
+      
+      <!-- Main Timer Display -->
+      <div class="main-timer">
+        <div class="timer-display" id="mainTimerDisplay">0:00:00</div>
+        <div class="current-subject" id="currentSubject">Select a subject to start</div>
+      </div>
+
+      <!-- Timer Controls -->
+      <div class="timer-controls">
+        <button class="timer-btn start-btn" id="startBtn" onclick="startTimer()">▶️ Start</button>
+        <button class="timer-btn pause-btn" id="pauseBtn" onclick="pauseTimer()" style="display:none;">⏸️ Pause</button>
+        <button class="timer-btn stop-btn" id="stopBtn" onclick="stopTimer()" disabled>⏹️ Stop</button>
+      </div>
+
+      <!-- Subject Selection -->
+      <div class="subject-selector">
+        <div class="subject-list" id="subjectList">
+          <!-- Subjects will be rendered here -->
+        </div>
+        <button class="add-subject-btn" onclick="showAddSubjectModal()">+ Add Subject</button>
+      </div>
+
+      <!-- Today's Study Stats -->
+      <div class="study-stats">
+        <h3>Today's Progress</h3>
+        <div id="todayStats" class="stats-grid">
+          <!-- Stats will be rendered here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Two Column Layout for Chat and Todo -->
+    <div class="two-column-layout">
+      <!-- Chatbot Section -->
+      <div class="chatbot-section card">
+        <div class="section-header">
+          <h2>💬 Ask AI Tutor</h2>
+        </div>
+
+        <div class="api-key-section">
+          <label for="apiKey" class="api-key-label">Gemini API Key</label>
+          <input type="password" id="apiKey" class="api-key-input" placeholder="Enter your Gemini API key" />
+          <div id="apiKeyHelp" class="api-key-help">Get your key from <a href="https://makersuite.google.com/app/apikey" target="_blank">Google MakerSuite</a></div>
+        </div>
+
+        <!-- Quick prompts -->
+        <div class="quick-prompts-container">
+          <div class="quick-prompts-title">💡 Quick prompts:</div>
+          <div class="quick-prompts-buttons">
+            <button class="sample-prompt-btn" onclick="fillPrompt('Explain this concept in simple terms')">Simple Explanation</button>
+            <button class="sample-prompt-btn" onclick="fillPrompt('Give me practice problems')">Practice Problems</button>
+            <button class="sample-prompt-btn" onclick="fillPrompt('What are common mistakes in this topic?')">Common Mistakes</button>
+          </div>
+        </div>
+
+        <!-- Chat messages -->
+        <div id="chatMessages" class="chat-messages"></div>
+
+        <!-- Input -->
+        <div class="chat-input-container">
+          <textarea id="question" class="chat-input" placeholder="Ask anything... (e.g., 'Explain the Pythagorean theorem')"></textarea>
+          <button class="send-btn" onclick="getExplanation()" id="getExplanationBtn">
+            <span id="btnText">Send</span>
+            <span id="btnSpinner" style="display:none;">⏳</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- To-Do List Section -->
+      <div class="todo-section card">
+        <div class="section-header">
+          <h2>✓ To-Do List</h2>
+        </div>
+
+        <!-- Add Task Input -->
+        <div class="add-task-container">
+          <input type="text" id="newTaskInput" class="task-input" placeholder="Add a new task..." />
+          <select id="taskSubject" class="task-subject-select">
+            <option value="">All</option>
+          </select>
+          <button class="add-task-btn" onclick="addTask()">+</button>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="todo-filters">
+          <button class="filter-btn active" data-filter="all" onclick="filterTasks('all')">All</button>
+          <button class="filter-btn" data-filter="pending" onclick="filterTasks('pending')">Pending</button>
+          <button class="filter-btn" data-filter="completed" onclick="filterTasks('completed')">Completed</button>
+        </div>
+
+        <!-- Task List -->
+        <div id="taskList" class="task-list">
+          <!-- Tasks will be rendered here -->
+        </div>
+
+        <!-- Task Stats -->
+        <div class="task-stats">
+          <span>Total: <strong id="totalTasks">0</strong></span>
+          <span>Pending: <strong id="pendingTasks">0</strong></span>
+          <span>Completed: <strong id="completedTasks">0</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Subject Modal -->
+  <div id="addSubjectModal" class="modal">
+    <div class="modal-content">
+      <h3>Add New Subject</h3>
+      <input type="text" id="subjectNameInput" class="input-box" placeholder="Subject name (e.g., Mathematics)" />
+      <input type="color" id="subjectColorInput" value="#667eea" style="width:100%;height:40px;border:none;border-radius:8px;margin:10px 0;" />
+      <div style="display:flex;gap:10px;margin-top:20px;">
+        <button class="button" onclick="addSubject()" style="flex:1;">Add</button>
+        <button class="button" onclick="closeAddSubjectModal()" style="flex:1;background:#95a5a6;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function fillPrompt(text) {
+      document.getElementById('question').value = text;
+      document.getElementById('question').focus();
+    }
+    
+    document.getElementById('question').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && e.ctrlKey) {
+        e.preventDefault();
+        document.getElementById('getExplanationBtn').click();
+      }
+    });
+  </script>
+
+  <div id="output" style="display:none;"></div>
+  <img id="outputImage" alt="" style="display:none;" />
+  <script src="script.js"></script>
+  <script src="apiKey.js"></script>
+</body>
+</html>
